@@ -63,12 +63,6 @@
   @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 
   /* ---------- Cursor personalizado (solo mouse) ---------- */
-  .cur{position:fixed;left:0;top:0;z-index:95;pointer-events:none;border-radius:50%;display:none}
-  .has-cursor .cur{display:block}
-  .cur.dot{width:6px;height:6px;margin:-3px;background:var(--ink)}
-  .cur.ring{width:38px;height:38px;margin:-19px;border:1px solid rgba(243,239,230,.55);transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background .35s,border-color .35s}
-  .cur.ring.hover{width:70px;height:70px;margin:-35px;background:rgba(143,176,220,.14);border-color:var(--blue2);backdrop-filter:blur(2px)}
-  .has-cursor,.has-cursor a,.has-cursor button{cursor:none}
 
   /* ---------- Cabecera azulada ---------- */
   header{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(18px,4vw,48px);
@@ -204,7 +198,6 @@
   .demo-bar .x{width:34px;height:34px;padding:0;justify-content:center;font-size:1.3rem;line-height:1}
   dialog.demo iframe{flex:1;width:100%;border:0;background:#0c1a33}
   @media (max-width:900px){dialog.demo{width:100vw;height:100svh;border-radius:0;border:0}}
-  .demo-open .cur{display:none}
   /* tarjeta con video en reproducción automática y silenciada */
   .v-video{inset:auto 6% auto 4%;top:12%;aspect-ratio:16/9;padding:0}
   .v-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0c1a33}
@@ -367,7 +360,6 @@
   .mq-row span{font-weight:300;font-size:clamp(1.3rem,2.8vw,2.3rem);color:#dfe5f2}
   .mq-row.rev span{-webkit-text-stroke:1px rgba(148,137,250,.55)}
   .mq-row svg{fill:var(--cyan);opacity:.8}
-  .cur.ring.hover{background:rgba(137,229,250,.12);border-color:var(--cyan)}
   footer{background:rgba(12,20,40,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 
   @media (max-width:900px){
@@ -376,6 +368,36 @@
     .product::after{display:none}
     header{width:calc(100% - 20px);inset:10px 0 auto 0}
   }
+
+  /* ===================== v07 · menú lateral más claro y clicable ===================== */
+  nav.dots{right:clamp(8px,2vw,28px);gap:4px;padding:0;align-items:flex-end;pointer-events:none}
+  nav.dots .rail{right:13px;top:18px;bottom:18px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.18) 10%,rgba(255,255,255,.18) 90%,transparent)}
+  nav.dots a.nav-item{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;justify-content:flex-end;gap:10px;
+    height:28px;padding:0 0 0 12px;border-radius:999px;cursor:pointer;pointer-events:none;transform:none;width:auto;background:none;border:0;box-shadow:none}
+  nav.dots a.nav-item::after{content:none}
+  nav.dots .nav-dot{position:relative;flex:none;width:28px;height:28px;display:grid;place-items:center;pointer-events:auto}
+  nav.dots .nav-dot::before{content:"";width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(220,228,242,.55);background:rgba(10,16,30,.8);
+    transition:transform .3s var(--ease),background .3s,border-color .3s,box-shadow .3s}
+  nav.dots .nav-label{font-size:.82rem;font-weight:400;letter-spacing:.02em;white-space:nowrap;color:#dfe6f3;
+    padding:5px 12px;border-radius:999px;border:1px solid transparent;
+    opacity:0;transform:translateX(8px);transition:opacity .3s var(--ease),transform .3s var(--ease),background .25s,border-color .25s,color .25s}
+  /* al acercarse al menú se muestran todos los nombres; el ítem completo pasa a ser clicable */
+  nav.dots:hover a.nav-item,nav.dots:focus-within a.nav-item{pointer-events:auto}
+  nav.dots:hover .nav-label,nav.dots:focus-within .nav-label{opacity:1;transform:none;color:#c3cde0;background:rgba(10,16,30,.62);border-color:rgba(255,255,255,.07);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  nav.dots a.nav-item:hover .nav-label,nav.dots a.nav-item:focus-visible .nav-label{opacity:1;color:#fff;
+    background:rgba(34,50,88,.92);border-color:rgba(255,255,255,.32);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+  nav.dots a.nav-item:hover .nav-dot::before,nav.dots a.nav-item:focus-visible .nav-dot::before{transform:scale(1.35);border-color:#fff;background:rgba(255,255,255,.25);box-shadow:0 0 0 5px rgba(255,255,255,.08)}
+  nav.dots a.nav-item:focus-visible{outline:none}
+  nav.dots a.nav-item:focus-visible .nav-label{outline:2px solid var(--blue2);outline-offset:2px}
+  /* sección actual */
+  nav.dots a.active .nav-dot::before{transform:scale(1.25);background:var(--dot,var(--blue2));border-color:var(--dot,var(--blue2));box-shadow:0 0 12px var(--dot,var(--blue2))}
+  nav.dots:hover a.active .nav-label,nav.dots:focus-within a.active .nav-label{opacity:1;color:var(--dot,var(--blue2))}
+  @media (max-width:900px){
+    nav.dots{right:2px;gap:0}
+    nav.dots .rail{right:13px}
+    nav.dots .nav-dot::before{width:9px;height:9px}
+  }
+  @media (hover:none){ nav.dots .nav-label{display:none} nav.dots a.nav-item{pointer-events:auto} }
 </style>
 <script>document.documentElement.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'motion');</script>
 </head>
@@ -393,13 +415,11 @@
   <div class="stars near" data-star="0.42"></div>
 </div>
 <div class="grain" aria-hidden="true"></div>
-<div class="cur ring" aria-hidden="true"></div>
-<div class="cur dot" aria-hidden="true"></div>
 <div class="progress" aria-hidden="true"></div>
 
 <header>
   <a class="brand" href="#inicio"><img src="assets/logo-ggc-claro.svg" alt="Gestión Global Capacita"></a>
-  <a class="cta-top" href="#contacto" data-magnetic>Contactar</a>
+  <a class="cta-top" href="#contacto">Contactar</a>
 </header>
 
 <nav class="dots" aria-label="Secciones"><span class="rail"></span></nav>
@@ -436,8 +456,8 @@
       <h2>¿Qué necesita aprender <span class="nw"><span class="blue">tu equipo</span>?</span></h2>
       <p class="lead">Cuéntanos el tema y el público, y te proponemos el formato más adecuado.</p>
       <div class="btns">
-        <a class="btn primary" href="#" data-pending data-magnetic>Escribir <span class="pend">[CORREO]</span></a>
-        <a class="btn" href="#" data-pending data-magnetic>WhatsApp <span class="pend">[NÚMERO]</span></a>
+        <a class="btn primary" href="#" data-pending>Escribir <span class="pend">[CORREO]</span></a>
+        <a class="btn" href="#" data-pending>WhatsApp <span class="pend">[NÚMERO]</span></a>
       </div>
     </div>
     <footer>
@@ -580,7 +600,7 @@ PRODUCTOS.forEach((p, i) => {
         <h2>${w1} <span class="hl">${rest.join(' ')}</span></h2>
         <p class="lead">${p.lead}</p>
         <ul class="feats">${p.feats.map(([k, t]) => `<li>${icon(k)}${t}</li>`).join('')}</ul>
-        ${p.demo ? `<div class="btns"><button type="button" class="btn primary" data-demo="${p.id}" data-magnetic>${icon('play')}Navegar demo</button><a class="btn" href="${p.demo.href}" target="_blank" rel="noopener" data-magnetic>${icon('external')}Abrir en pestaña nueva</a></div>` : ''}
+        ${p.demo ? `<div class="btns"><button type="button" class="btn primary" data-demo="${p.id}">${icon('play')}Navegar demo</button><a class="btn" href="${p.demo.href}" target="_blank" rel="noopener">${icon('external')}Abrir en pestaña nueva</a></div>` : ''}
       </div>
       <div class="visual" ${p.demo || p.video ? '' : 'aria-hidden="true"'}>
         ${p.video ? videoCard(p) : p.demo ? `<button type="button" class="card main v-demo" data-demo="${p.id}" data-depth="0.6" aria-label="Navegar demo: ${p.demo.titulo}"><img src="${p.demo.imagen}" alt="" loading="lazy"><span class="demo-top" aria-hidden="true"><b></b><b></b><b></b></span><span class="play" aria-hidden="true"></span><span class="demo-copy"><small>${p.demo.etiqueta}</small><strong>${p.demo.titulo}</strong></span></button>` : VISUAL[p.visual]()}
@@ -592,7 +612,7 @@ PRODUCTOS.forEach((p, i) => {
   main.insertBefore(s, contacto);
 
   const a = document.createElement('a');
-  a.href = '#' + s.id; a.textContent = p.nombre; a.style.setProperty('--c', p.color); a.dataset.magnetic = '';
+  a.href = '#' + s.id; a.textContent = p.nombre; a.style.setProperty('--c', p.color);
   chipsNav.appendChild(a);
 });
 
@@ -623,7 +643,8 @@ document.getElementById('y').textContent = new Date().getFullYear();
   const bar = document.querySelector('.progress');
   const dots = sections.map(s => {
     const a = document.createElement('a');
-    a.href = '#' + s.id; a.dataset.label = s.dataset.label; a.setAttribute('aria-label', s.dataset.label);
+    a.href = '#' + s.id; a.className = 'nav-item';
+    a.innerHTML = `<span class="nav-label">${s.dataset.label}</span><span class="nav-dot" aria-hidden="true"></span>`;
     const c = s.style.getPropertyValue('--c'); if (c) a.style.setProperty('--dot', c);
     nav.appendChild(a); return a;
   });
@@ -834,23 +855,8 @@ document.getElementById('y').textContent = new Date().getFullYear();
   // Títulos y párrafos se dividen por LÍNEAS (con máscara): cada línea sube desde su propia ranura
   const lines = el => SplitText.create(el, {type: 'lines', mask: 'lines', linesClass: 'ln', aria: 'auto'}).lines;
 
-  /* ---- Cursor y microinteracciones sobrias (solo mouse) ---- */
+  /* ---- Inclinación suave de las ilustraciones (solo mouse) ---- */
   if (fine) {
-    document.documentElement.classList.add('has-cursor');
-    const dot = document.querySelector('.cur.dot'), ring = document.querySelector('.cur.ring');
-    const dx = gsap.quickTo(dot, 'x', {duration: .12}), dy = gsap.quickTo(dot, 'y', {duration: .12});
-    const rx = gsap.quickTo(ring, 'x', {duration: .45, ease: 'power3'}), ry = gsap.quickTo(ring, 'y', {duration: .45, ease: 'power3'});
-    addEventListener('pointermove', e => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); });
-    document.addEventListener('pointerover', e => ring.classList.toggle('hover', !!e.target.closest('a,button,.visual')));
-
-    document.querySelectorAll('[data-magnetic]').forEach(el => {
-      el.addEventListener('pointermove', e => {
-        const b = el.getBoundingClientRect();
-        gsap.to(el, {x: (e.clientX - b.left - b.width / 2) * .18, y: (e.clientY - b.top - b.height / 2) * .25, duration: .5, ease: 'power3', overwrite: 'auto'});
-      });
-      el.addEventListener('pointerleave', () => gsap.to(el, {x: 0, y: 0, duration: .7, ease: 'power3.out', overwrite: 'auto'}));
-    });
-
     document.querySelectorAll('.visual').forEach(v => {
       gsap.set(v, {transformPerspective: 1200});
       v.addEventListener('pointermove', e => {
