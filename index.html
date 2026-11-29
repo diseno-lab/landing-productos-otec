@@ -205,6 +205,17 @@
   dialog.demo iframe{flex:1;width:100%;border:0;background:#0c1a33}
   @media (max-width:900px){dialog.demo{width:100vw;height:100svh;border-radius:0;border:0}}
   .demo-open .cur{display:none}
+  /* tarjeta con video en reproducción automática y silenciada */
+  .v-video{inset:auto 6% auto 4%;top:12%;aspect-ratio:16/9;padding:0}
+  .v-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0c1a33}
+  .v-video::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 60%,rgba(7,11,20,.45))}
+  .vid-toggle{position:absolute;right:12px;bottom:12px;z-index:3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+    background:rgba(12,20,40,.5);border:1px solid rgba(255,255,255,.22);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:.75;transition:opacity .3s,background .3s}
+  .vid-toggle:hover,.vid-toggle:focus-visible{opacity:1;background:rgba(12,20,40,.75)}
+  .vid-toggle svg{width:14px;height:14px;fill:currentColor}
+  .vid-toggle .i-play{display:none}
+  .vid-toggle.paused .i-play{display:block}.vid-toggle.paused .i-pause{display:none}
+  @media (max-width:900px){.v-video{top:4%;inset-inline:0}}
   /* video / podcast video */
   .glow::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 30% 30%,color-mix(in srgb,var(--c) 40%,transparent),transparent),radial-gradient(50% 60% at 80% 80%,rgba(143,176,220,.2),transparent)}
   .center{display:grid;place-items:center}
@@ -460,32 +471,32 @@ const PRODUCTOS = [
            ['devices','Responsivo: computador, tablet y móvil'],['down','Paquete SCORM 1.2 para LMS']],
     chips:[['check','Revisado'],['cc','CC activados']],
     demo:{ href:'demo-arauco-cultura/index.html', version:'Demo v0.1', titulo:'Cultura Mapuche y Territorio', etiqueta:'Demo navegable · 10 láminas', imagen:'assets/demo-arauco-portada.jpg' } },
-  { id:'capsulas', nombre:'Cápsulas de video', color:'#ef8ea0', visual:'player',
+  { id:'capsulas', video:'capsulas', nombre:'Cápsulas de video', color:'#ef8ea0', visual:'player',
     lead:'Videos breves para explicar un tema, reforzar un procedimiento o comunicar un mensaje a tus equipos.',
     feats:[['doc','Guion a partir de tu contenido'],['mic','Locución y música'],['image','Gráficos y animación de apoyo'],
            ['cc','Subtítulos incorporados'],['formats','Formato horizontal y vertical'],['arrow','Listas para LMS, web o redes']],
     chips:[['clock','Formato breve']] },
-  { id:'motion', nombre:'Motion graphics', color:'#a99cff', visual:'motion',
+  { id:'motion', video:'motion', nombre:'Motion graphics', color:'#a99cff', visual:'motion',
     lead:'Animaciones que convierten datos, procesos y conceptos en piezas visuales claras.',
     feats:[['chart','Infografías y datos animados'],['flow','Procesos explicados paso a paso'],['type','Títulos y rótulos animados'],
            ['spark','Logos e identidad en movimiento'],['image','Íconos y personajes animados'],['formats','Formatos para pantalla y redes']],
     chips:[['spark','Animación 2D']] },
-  { id:'terreno', nombre:'Grabación en terreno', color:'#6fd3b0', visual:'rec',
+  { id:'terreno', video:'terreno', nombre:'Grabación en terreno', color:'#6fd3b0', visual:'rec',
     lead:'Registramos en tu faena, planta u oficina: procedimientos, testimonios y entornos reales de trabajo.',
     feats:[['flow','Registro de procedimientos'],['user','Entrevistas y testimonios'],['camera','Tomas de apoyo del entorno'],
            ['mic','Captura de audio en sitio'],['cut','Edición y postproducción'],['arrow','Material para cursos y cápsulas']],
     chips:[['pin','En tu lugar de trabajo']] },
-  { id:'ted', nombre:'Charlas TED', color:'#ee8b80', visual:'stage',
+  { id:'ted', video:'ted', nombre:'Charlas TED', color:'#ee8b80', visual:'stage',
     lead:'Charlas breves de un experto o líder frente a cámara, con puesta en escena y una narrativa cuidada.',
     feats:[['doc','Guion y estructura de la charla'],['user','Preparación del expositor'],['light','Escenario e iluminación'],
            ['camera','Grabación en video'],['image','Apoyo visual y gráficos'],['cut','Edición final']],
     chips:[['user','Un mensaje, una idea']] },
-  { id:'podvideo', nombre:'Podcast video', color:'#efb676', visual:'podvideo',
+  { id:'podvideo', video:'podvideo', nombre:'Podcast video', color:'#efb676', visual:'podvideo',
     lead:'Conversaciones grabadas en video para profundizar temas con expertos de tu organización.',
     feats:[['users','Formato conversación o entrevista'],['camera','Grabación con cámaras y micrófonos'],['list','Edición por capítulos'],
            ['cut','Clips cortos para difusión'],['cc','Subtítulos'],['arrow','Publicación en LMS, YouTube o redes']],
     chips:[['users','Conversación']] },
-  { id:'podaudio', nombre:'Podcast audio', color:'#89e5fa', visual:'audio',
+  { id:'podaudio', video:'podaudio', nombre:'Podcast audio', color:'#89e5fa', visual:'audio',
     lead:'Episodios de audio para aprender en cualquier momento: en el trayecto, en terreno o en la oficina.',
     feats:[['doc','Guion o pauta de conversación'],['mic','Locución y entrevistas'],['wave','Música y cortinas'],
            ['sliders','Edición y masterización de audio'],['list','Episodios por temporada'],['arrow','Distribución en LMS o plataformas de podcast']],
@@ -537,6 +548,18 @@ const VISUAL = {
   audio:()=>`<div class="card main glow" data-depth="0.6"><div class="wave">${Array.from({length:28},(_,i)=>`<b style="--h:${30+Math.round(Math.abs(Math.sin(i*1.7))*65)}%;animation-delay:${(-i*0.11).toFixed(2)}s"></b>`).join('')}</div><div class="scrub"></div></div>`,
 };
 
+/* Video silencioso en bucle: 480p en pantallas pequeñas, 720p en el resto; solo se descarga y reproduce al estar en pantalla */
+const videoCard = p => `<div class="card main v-video" data-depth="0.6">
+  <video muted loop playsinline disablepictureinpicture preload="none" poster="assets/video/${p.video}.jpg" aria-label="Video de ${p.nombre}" data-auto>
+    <source src="assets/video/${p.video}-480.mp4" type="video/mp4" media="(max-width: 900px)">
+    <source src="assets/video/${p.video}.mp4" type="video/mp4">
+  </video>
+  <button type="button" class="vid-toggle" aria-label="Pausar video de ${p.nombre}">
+    <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+    <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+  </button>
+</div>`;
+
 /* ================= Construcción del DOM ================= */
 const main = document.getElementById('main');
 const contacto = document.getElementById('contacto');
@@ -559,8 +582,8 @@ PRODUCTOS.forEach((p, i) => {
         <ul class="feats">${p.feats.map(([k, t]) => `<li>${icon(k)}${t}</li>`).join('')}</ul>
         ${p.demo ? `<div class="btns"><button type="button" class="btn primary" data-demo="${p.id}" data-magnetic>${icon('play')}Navegar demo</button><a class="btn" href="${p.demo.href}" target="_blank" rel="noopener" data-magnetic>${icon('external')}Abrir en pestaña nueva</a></div>` : ''}
       </div>
-      <div class="visual" ${p.demo ? '' : 'aria-hidden="true"'}>
-        ${p.demo ? `<button type="button" class="card main v-demo" data-demo="${p.id}" data-depth="0.6" aria-label="Navegar demo: ${p.demo.titulo}"><img src="${p.demo.imagen}" alt="" loading="lazy"><span class="demo-top" aria-hidden="true"><b></b><b></b><b></b></span><span class="play" aria-hidden="true"></span><span class="demo-copy"><small>${p.demo.etiqueta}</small><strong>${p.demo.titulo}</strong></span></button>` : VISUAL[p.visual]()}
+      <div class="visual" ${p.demo || p.video ? '' : 'aria-hidden="true"'}>
+        ${p.video ? videoCard(p) : p.demo ? `<button type="button" class="card main v-demo" data-demo="${p.id}" data-depth="0.6" aria-label="Navegar demo: ${p.demo.titulo}"><img src="${p.demo.imagen}" alt="" loading="lazy"><span class="demo-top" aria-hidden="true"><b></b><b></b><b></b></span><span class="play" aria-hidden="true"></span><span class="demo-copy"><small>${p.demo.etiqueta}</small><strong>${p.demo.titulo}</strong></span></button>` : VISUAL[p.visual]()}
         ${(p.chips || []).map(([k, t], j) => `<div class="card chip c${j + 1}" aria-hidden="true" data-depth="${1 + j * 0.5}">${icon(k)}${t}</div>`).join('')}
         <span class="float f1" data-depth="2.2" aria-hidden="true"></span>
         <span class="float f2" data-depth="1.8" aria-hidden="true"></span>
@@ -736,6 +759,33 @@ document.getElementById('y').textContent = new Date().getFullYear();
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+
+  /* ---- Videos: siempre silenciados, en bucle y solo mientras están visibles ---- */
+  const vids = [...document.querySelectorAll('video[data-auto]')];
+  const userPaused = new WeakSet();
+  const tryPlay = v => { v.muted = true; const pr = v.play(); if (pr) pr.catch(() => {}); };
+  vids.forEach(v => {
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    if (reduce) userPaused.add(v);          // con movimiento reducido parten en pausa
+    const btn = v.parentElement.querySelector('.vid-toggle');
+    const name = v.getAttribute('aria-label').replace('Video de ', '');
+    const sync = () => { const paused = v.paused; btn.classList.toggle('paused', paused); btn.setAttribute('aria-label', (paused ? 'Reproducir' : 'Pausar') + ' video de ' + name); };
+    v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (v.paused) { userPaused.delete(v); if (v.preload === 'none') v.preload = 'auto'; tryPlay(v); }
+      else { userPaused.add(v); v.pause(); }
+    });
+  });
+  if ('IntersectionObserver' in window) {
+    const vio = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; if (!userPaused.has(v)) tryPlay(v); }
+      else if (!v.paused) v.pause();
+    }), {rootMargin: '200px 0px', threshold: 0.15});
+    vids.forEach(v => vio.observe(v));
+  } else vids.forEach(v => { v.preload = 'auto'; if (!userPaused.has(v)) tryPlay(v); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) vids.forEach(v => v.pause()); });
 
   /* ---- Demo navegable en ventana (iframe); se descarga al cerrar para detener audio ---- */
   const dlg = document.getElementById('demo'), demoFrame = document.getElementById('demo-frame');
