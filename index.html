@@ -209,6 +209,12 @@
   .vid-toggle .i-play{display:none}
   .vid-toggle.paused .i-play{display:block}.vid-toggle.paused .i-pause{display:none}
   @media (max-width:900px){.v-video{top:4%;inset-inline:0}}
+  .v-demo.v-video::before{pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(7,11,20,.05) 35%,rgba(7,11,20,.8))}
+  .v-demo .demo-hit{position:absolute;inset:0;z-index:2;display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:inherit}
+  .v-demo.v-video .demo-copy{right:58px}
+  .v-demo .demo-hit:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+  .v-demo.v-video video{transition:transform .8s var(--ease)}
+  .v-demo.v-video:hover video{transform:scale(1.03)}
   /* video / podcast video */
   .glow::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 30% 30%,color-mix(in srgb,var(--c) 40%,transparent),transparent),radial-gradient(50% 60% at 80% 80%,rgba(143,176,220,.2),transparent)}
   .center{display:grid;place-items:center}
@@ -490,7 +496,7 @@ const PRODUCTOS = [
            ['star','Evaluación con intentos y retroalimentación'],['resume','Reanudación donde el alumno quedó'],
            ['devices','Responsivo: computador, tablet y móvil'],['down','Paquete SCORM 1.2 para LMS']],
     chips:[['check','Revisado'],['cc','CC activados']],
-    demo:{ href:'demo-arauco-cultura/index.html', version:'Demo v0.1', titulo:'Cultura Mapuche y Territorio', etiqueta:'Demo navegable · 10 láminas', imagen:'assets/demo-arauco-portada.jpg' } },
+    demo:{ href:'demo-arauco-cultura/index.html', version:'Demo v0.1', titulo:'Cultura Mapuche y Territorio', etiqueta:'Demo navegable · 10 láminas', imagen:'assets/demo-arauco-portada.jpg', video:'elearning' } },
   { id:'capsulas', video:'capsulas', nombre:'Cápsulas de video', color:'#ef8ea0', visual:'player',
     lead:'Videos breves para explicar un tema, reforzar un procedimiento o comunicar un mensaje a tus equipos.',
     feats:[['doc','Guion a partir de tu contenido'],['mic','Locución y música'],['image','Gráficos y animación de apoyo'],
@@ -568,6 +574,19 @@ const VISUAL = {
   audio:()=>`<div class="card main glow" data-depth="0.6"><div class="wave">${Array.from({length:28},(_,i)=>`<b style="--h:${30+Math.round(Math.abs(Math.sin(i*1.7))*65)}%;animation-delay:${(-i*0.11).toFixed(2)}s"></b>`).join('')}</div><div class="scrub"></div></div>`,
 };
 
+/* Demo e-learning: video resumen en bucle (mismo sistema que los demás productos) + capa clicable que abre el demo navegable */
+const demoCard = p => p.demo.video ? `<div class="card main v-video v-demo" data-depth="0.6">
+  <video muted loop playsinline disablepictureinpicture preload="none" poster="assets/video/${p.demo.video}.jpg" aria-label="Video de ${p.nombre}" data-auto>
+    <source src="assets/video/${p.demo.video}-480.mp4" type="video/mp4" media="(max-width: 900px)">
+    <source src="assets/video/${p.demo.video}.mp4" type="video/mp4">
+  </video>
+  <button type="button" class="demo-hit" data-demo="${p.id}" aria-label="Navegar demo: ${p.demo.titulo}"><span class="demo-top" aria-hidden="true"><b></b><b></b><b></b></span><span class="play" aria-hidden="true"></span><span class="demo-copy"><small>${p.demo.etiqueta}</small><strong>${p.demo.titulo}</strong></span></button>
+  <button type="button" class="vid-toggle" aria-label="Pausar video de ${p.nombre}">
+    <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+    <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+  </button>
+</div>` : `<button type="button" class="card main v-demo" data-demo="${p.id}" data-depth="0.6" aria-label="Navegar demo: ${p.demo.titulo}"><img src="${p.demo.imagen}" alt="" loading="lazy"><span class="demo-top" aria-hidden="true"><b></b><b></b><b></b></span><span class="play" aria-hidden="true"></span><span class="demo-copy"><small>${p.demo.etiqueta}</small><strong>${p.demo.titulo}</strong></span></button>`;
+
 /* Video silencioso en bucle: 480p en pantallas pequeñas, 720p en el resto; solo se descarga y reproduce al estar en pantalla */
 const videoCard = p => `<div class="card main v-video" data-depth="0.6">
   <video muted loop playsinline disablepictureinpicture preload="none" poster="assets/video/${p.video}.jpg" aria-label="Video de ${p.nombre}" data-auto>
@@ -603,7 +622,7 @@ PRODUCTOS.forEach((p, i) => {
         ${p.demo ? `<div class="btns"><button type="button" class="btn primary" data-demo="${p.id}">${icon('play')}Navegar demo</button><a class="btn" href="${p.demo.href}" target="_blank" rel="noopener">${icon('external')}Abrir en pestaña nueva</a></div>` : ''}
       </div>
       <div class="visual" ${p.demo || p.video ? '' : 'aria-hidden="true"'}>
-        ${p.video ? videoCard(p) : p.demo ? `<button type="button" class="card main v-demo" data-demo="${p.id}" data-depth="0.6" aria-label="Navegar demo: ${p.demo.titulo}"><img src="${p.demo.imagen}" alt="" loading="lazy"><span class="demo-top" aria-hidden="true"><b></b><b></b><b></b></span><span class="play" aria-hidden="true"></span><span class="demo-copy"><small>${p.demo.etiqueta}</small><strong>${p.demo.titulo}</strong></span></button>` : VISUAL[p.visual]()}
+        ${p.video ? videoCard(p) : p.demo ? demoCard(p) : VISUAL[p.visual]()}
         ${(p.chips || []).map(([k, t], j) => `<div class="card chip c${j + 1}" aria-hidden="true" data-depth="${1 + j * 0.5}">${icon(k)}${t}</div>`).join('')}
         <span class="float f1" data-depth="2.2" aria-hidden="true"></span>
         <span class="float f2" data-depth="1.8" aria-hidden="true"></span>
@@ -655,7 +674,7 @@ document.getElementById('y').textContent = new Date().getFullYear();
   /* ---- Scroll suave con inercia (Lenis) ---- */
   let lenis = null;
   if (!reduce && window.Lenis) {
-    lenis = new Lenis({lerp: 0.085, smoothWheel: true});
+    lenis = new Lenis({lerp: 0.12, smoothWheel: true});
     window.lenis = lenis;
     if (hasGSAP) { lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
     else { const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
@@ -896,8 +915,8 @@ document.getElementById('y').textContent = new Date().getFullYear();
     const rev = !!sec.dataset.rev;
     const ts = rev ? 1 : -1;   // lado del texto
     const vs = -ts;            // lado de la ilustración
-    const tl = gsap.timeline({defaults: {ease: 'power2.out'}, scrollTrigger: {trigger: sec, start: 'top 92%', end: 'top 22%', scrub: 1, invalidateOnRefresh: true}});
-    tl.from(sec.querySelector('.content'), {y: () => H() * .18, opacity: 0, scale: .96}, 0)
+    const tl = gsap.timeline({defaults: {ease: 'power2.out'}, scrollTrigger: {trigger: sec, start: 'top bottom', end: 'top 55%', scrub: .5, invalidateOnRefresh: true}});
+    tl.from(sec.querySelector('.content'), {y: () => H() * .08, opacity: 0, scale: .97}, 0)
       .from(sec.querySelector('.bignum'), {xPercent: vs * 30, opacity: 0}, 0)
       .from(sec.querySelector('.tag'), {x: () => ts * 60, opacity: 0}, .1)
       .from(lines(sec.querySelector('h2')), {yPercent: 110, stagger: .08}, .15)
@@ -910,8 +929,8 @@ document.getElementById('y').textContent = new Date().getFullYear();
   });
 
   /* ---- Contacto ---- */
-  const ct = gsap.timeline({defaults: {ease: 'power2.out'}, scrollTrigger: {trigger: contacto, start: 'top 92%', end: 'top 25%', scrub: 1, invalidateOnRefresh: true}});
-  ct.from(contacto.querySelector('.content'), {y: () => H() * .18, opacity: 0, scale: .96}, 0)
+  const ct = gsap.timeline({defaults: {ease: 'power2.out'}, scrollTrigger: {trigger: contacto, start: 'top bottom', end: 'top 55%', scrub: .5, invalidateOnRefresh: true}});
+  ct.from(contacto.querySelector('.content'), {y: () => H() * .08, opacity: 0, scale: .97}, 0)
     .from(contacto.querySelector('.eyebrow'), {y: 20, opacity: 0}, .1)
     .from(lines(contacto.querySelector('h2')), {yPercent: 110, stagger: .1}, .15)
     .from(lines(contacto.querySelector('.lead')), {yPercent: 110, stagger: .06}, .3)
