@@ -1,0 +1,29 @@
+/* Demo GGC v02 — Lámina 2 con desplazamiento vertical tipo parallax.
+   Solo recompone los elementos aprobados (título, texto en pantalla, fondo y avatar). */
+.l2-scroller{position:relative;height:var(--l2-h,60vh);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;outline:none;overscroll-behavior:contain;border-radius:14px}
+.l2-scroller::-webkit-scrollbar{width:0;height:0;display:none}
+.l2-scroller:focus-visible{box-shadow:0 0 0 2px rgba(143,198,237,.55)}
+.l2-track{position:relative;height:calc(var(--l2-h,60vh) * 3.2)}
+.l2-sticky{position:sticky;top:0;height:var(--l2-h,60vh);display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.4vh,26px);padding:0 clamp(8px,3vw,40px) 0 clamp(4px,1vw,12px)}
+.l2-title{transform-origin:0 50%;will-change:transform}
+.l2-title h1{margin:0}
+.l2-lead{margin:0!important;max-width:34ch;font-size:clamp(20px,2.3vw,32px)!important;line-height:1.38!important}
+.l2-phrase{display:inline;opacity:0;will-change:opacity,filter}
+.l2-phrase>span{display:inline-block;will-change:transform}
+.l2-lead .l2-k{font-style:normal;color:#9fd4ff;font-weight:600}
+html.ui-light .l2-lead .l2-k,body.light .l2-lead .l2-k{color:#1d5fa8}
+.l2-hint{position:absolute;left:50%;bottom:clamp(10px,3vh,26px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(230,240,255,.85);pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.l2-hint i{width:20px;height:32px;border:1.5px solid currentColor;border-radius:11px;position:relative}
+.l2-hint i::after{content:"";position:absolute;left:50%;top:6px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:currentColor;animation:l2-wheel 1.8s ease-in-out infinite}
+@keyframes l2-wheel{0%{opacity:0;transform:translateY(-3px)}40%{opacity:1}100%{opacity:0;transform:translateY(9px)}}
+.l2-rail{position:absolute;right:4px;top:18%;bottom:18%;width:2px;border-radius:2px;background:rgba(255,255,255,.16);pointer-events:none}
+.l2-rail b{position:absolute;inset:0;border-radius:2px;background:linear-gradient(#9fd4ff,#3d8bd8);transform-origin:50% 0;transform:scaleY(0)}
+/* Fondo con profundidad mientras se recorre la lámina */
+body.ggc-l2 #backgrounds{transform:translate3d(0,var(--l2-bty,0px),0) scale(var(--l2-bs,1.04));transform-origin:50% 35%;will-change:transform}
+/* Movimiento reducido: todo visible y sin desplazamiento extra */
+.l2-static .l2-track{height:auto}
+.l2-static .l2-sticky{position:static;height:auto}
+.l2-static .l2-phrase{opacity:1!important;filter:none!important}
+.l2-static .l2-phrase>span,.l2-static .l2-title{transform:none!important}
+.l2-static .l2-hint,.l2-static .l2-rail{display:none}
+.l2-static.l2-scroller{height:auto;overflow:visible}

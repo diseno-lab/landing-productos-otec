@@ -14,6 +14,7 @@
     if (observed !== scene) { if (observed) ro.unobserve(observed); ro.observe(scene); observed = scene; }
     busy = true;
     if (mobile.matches) { scene.style.zoom = ''; stage.style.overflowY = ''; busy = false; return; }
+    if (scene.querySelector('.l2-scroller, .gf-scroller')) { scene.style.zoom = ''; stage.scrollTop = 0; busy = false; return; }  // lámina 2: desplazamiento propio
     scene.style.zoom = '';
     const avail = stage.clientHeight;
     let need = stage.scrollHeight;

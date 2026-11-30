@@ -1,0 +1,30 @@
+/* Demo GGC v02 — Navegación vertical tipo parallax en todas las láminas (excepto la 2, que tiene su versión propia).
+   Solo recompone los elementos existentes: el título abre la lámina y los bloques aparecen al desplazarse. */
+.gf-scroller{position:relative;height:var(--gf-h,60vh);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;outline:none;overscroll-behavior:contain;border-radius:14px;width:100%}
+.gf-scroller::-webkit-scrollbar{width:0;height:0;display:none}
+.gf-scroller:focus-visible{box-shadow:0 0 0 2px rgba(143,198,237,.55)}
+.gf-scroller>.gf-view{position:relative;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:clamp(18px,3.2vh,34px)!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding-bottom:var(--gf-tail,30vh)!important;padding-right:clamp(10px,1.6vw,22px)!important}
+.gf-scroller>.gf-view>*{flex:none!important;max-height:none!important}
+.gf-hero{will-change:transform,opacity;transform-origin:0 50%}
+.gf-block,.gf-item{will-change:opacity,transform}
+/* La secuencia por tiempo de locución cede el control al desplazamiento */
+.gf-scroller .speech-reveal.waiting{opacity:1!important;visibility:visible!important;transform:none!important}
+.gf-scroller .v17-unit.v17-pending{opacity:1!important;visibility:visible!important;transform:none!important;filter:none!important;pointer-events:auto!important}
+/* Separadores en movimiento: dan la intención del desplazamiento */
+.gf-sep{position:relative;display:block;height:14px;margin:-4px 0;pointer-events:none;flex:none}
+.gf-sep::before{content:"";position:absolute;top:50%;height:2px;margin-top:-1px;width:min(62%,560px);background:linear-gradient(90deg,transparent,rgba(159,212,255,.95) 25%,rgba(159,212,255,.95) 75%,transparent);box-shadow:0 0 8px rgba(159,212,255,.35);transform-origin:inherit}
+.gf-sep::after{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#9fd4ff;box-shadow:0 0 10px rgba(159,212,255,.9)}
+.gf-sep.l::before{left:0}.gf-sep.l::after{left:min(62%,560px)}
+.gf-sep.r::before{right:0}.gf-sep.r::after{right:min(62%,560px)}
+.gf-sep.c::before{left:50%;margin-left:min(-31%,-280px)}.gf-sep.c::after{left:50%;margin-left:-3px}
+.gf-sep span{position:absolute;top:50%;height:1px;width:18%;background:rgba(159,212,255,.5)}
+.gf-sep.l span{right:6%}.gf-sep.r span{left:6%}.gf-sep.c span{display:none}
+html.ui-light .gf-sep::before,body.light .gf-sep::before{background:linear-gradient(90deg,transparent,rgba(40,90,160,.6) 30%,rgba(40,90,160,.6) 70%,transparent)}
+/* Indicación DESLIZA con icono de mouse y riel de avance (compartidos con la lámina 2) */
+.gf-hint,.l2-hint{position:absolute;left:50%;bottom:clamp(10px,3vh,26px);transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(235,244,255,.9);pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.65)}
+.gf-hint i,.l2-hint i{width:20px;height:32px;border:1.5px solid currentColor;border-radius:11px;position:relative;box-shadow:0 0 12px rgba(0,0,0,.3)}
+.gf-hint i::after,.l2-hint i::after{content:"";position:absolute;left:50%;top:6px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:currentColor;animation:l2-wheel 1.8s ease-in-out infinite}
+.gf-rail{position:absolute;right:2px;top:16%;bottom:16%;width:2px;border-radius:2px;background:rgba(255,255,255,.16);pointer-events:none;z-index:5}
+.gf-rail b{position:absolute;inset:0;border-radius:2px;background:linear-gradient(#9fd4ff,#3d8bd8);transform-origin:50% 0;transform:scaleY(0)}
+body.ggc-flow #backgrounds{transform:translate3d(0,var(--l2-bty,0px),0) scale(var(--l2-bs,1.04));transform-origin:50% 35%;will-change:transform}
+@media (max-width:760px){.gf-scroller>.gf-view{gap:18px!important}.gf-sep::before{width:70%}}
