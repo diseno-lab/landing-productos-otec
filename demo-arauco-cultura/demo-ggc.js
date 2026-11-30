@@ -42,3 +42,45 @@
   document.fonts?.ready.then(request);
   request();
 })();
+
+/* v02 — Pantalla completa dentro del landing: el botón amplía el visor del demo (no solo el iframe).
+   1) Pide pantalla completa del iframe desde la página contenedora (mismo origen).
+   2) Si el navegador lo impide, maximiza el diálogo del landing a toda la ventana. */
+(() => {
+  const b = document.getElementById('fullscreen');
+  let frame = null;
+  try { frame = window.frameElement; } catch { frame = null; }
+  if (!b || !frame) return;               // fuera del landing se mantiene el comportamiento propio del curso
+  const pdoc = frame.ownerDocument;
+  const dlg = frame.closest('dialog');
+  const fsEl = () => pdoc.fullscreenElement || pdoc.webkitFullscreenElement || null;
+  const isOn = () => !!fsEl() || !!dlg?.classList.contains('max');
+  const paint = () => {
+    const on = isOn();
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa');
+    b.title = on ? 'Salir de pantalla completa' : 'Pantalla completa';
+    document.documentElement.classList.remove('modo-inmersivo-v16');
+    setTimeout(() => dispatchEvent(new Event('resize')), 60);
+  };
+  async function enter() {
+    const target = dlg || frame;
+    const req = target.requestFullscreen || target.webkitRequestFullscreen;
+    let ok = false;
+    if (req) {
+      try { await Promise.race([Promise.resolve(req.call(target)), new Promise(r => setTimeout(r, 900))]); ok = !!fsEl(); } catch { ok = false; }
+    }
+    if (!ok && dlg) dlg.classList.add('max');
+    paint();
+  }
+  function exit() {
+    if (fsEl()) (pdoc.exitFullscreen || pdoc.webkitExitFullscreen)?.call(pdoc);
+    dlg?.classList.remove('max');
+    paint();
+  }
+  b.onclick = e => { e.preventDefault(); isOn() ? exit() : enter(); };
+  pdoc.addEventListener('fullscreenchange', paint);
+  pdoc.addEventListener('webkitfullscreenchange', paint);
+  dlg?.addEventListener('close', () => { dlg.classList.remove('max'); });
+  paint();
+})();

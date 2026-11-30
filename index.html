@@ -198,6 +198,9 @@
   .demo-bar .x{width:34px;height:34px;padding:0;justify-content:center;font-size:1.3rem;line-height:1}
   dialog.demo iframe{flex:1;width:100%;border:0;background:#0c1a33}
   @media (max-width:900px){dialog.demo{width:100vw;height:100svh;border-radius:0;border:0}}
+  /* Pantalla completa del demo: real (fullscreen) o maximizado a toda la ventana si el navegador la bloquea */
+  dialog.demo.max,dialog.demo:fullscreen{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;inset:0;border:0;border-radius:0;animation:none}
+  dialog.demo.max::backdrop{background:#03060e}
   /* tarjeta con video en reproducción automática y silenciada */
   .v-video{inset:auto 6% auto 4%;top:12%;aspect-ratio:16/9;padding:0}
   .v-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0c1a33}
