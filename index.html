@@ -499,7 +499,7 @@ const PRODUCTOS = [
            ['star','Evaluación con intentos y retroalimentación'],['resume','Reanudación donde el alumno quedó'],
            ['devices','Responsivo: computador, tablet y móvil'],['down','Paquete SCORM 1.2 para LMS']],
     chips:[['check','Revisado'],['cc','CC activados']],
-    demo:{ href:'demo-arauco-cultura/index.html', version:'Demo v0.1', titulo:'Cultura Mapuche y Territorio', etiqueta:'Demo navegable · 10 láminas', imagen:'assets/demo-arauco-portada.jpg', video:'elearning' } },
+    demo:{ href:'demo-arauco-cultura/index.html', version:'Demo v0.1', titulo:'Cultura Mapuche y Territorio', etiqueta:'Demo navegable · 10 láminas', imagen:'assets/demo-arauco-portada.jpg', video:'elearning', rev:2 } },
   { id:'capsulas', video:'capsulas', nombre:'Cápsulas de video', color:'#ef8ea0', visual:'player',
     lead:'Videos breves para explicar un tema, reforzar un procedimiento o comunicar un mensaje a tus equipos.',
     feats:[['doc','Guion a partir de tu contenido'],['mic','Locución y música'],['image','Gráficos y animación de apoyo'],
@@ -579,9 +579,9 @@ const VISUAL = {
 
 /* Demo e-learning: video resumen en bucle (mismo sistema que los demás productos) + capa clicable que abre el demo navegable */
 const demoCard = p => p.demo.video ? `<div class="card main v-video v-demo" data-depth="0.6">
-  <video muted loop playsinline disablepictureinpicture preload="none" poster="assets/video/${p.demo.video}.jpg" aria-label="Video de ${p.nombre}" data-auto>
-    <source src="assets/video/${p.demo.video}-480.mp4" type="video/mp4" media="(max-width: 900px)">
-    <source src="assets/video/${p.demo.video}.mp4" type="video/mp4">
+  <video muted loop playsinline disablepictureinpicture preload="none" poster="assets/video/${p.demo.video}.jpg?r=${p.demo.rev||1}" aria-label="Video de ${p.nombre}" data-auto>
+    <source src="assets/video/${p.demo.video}-480.mp4?r=${p.demo.rev||1}" type="video/mp4" media="(max-width: 900px)">
+    <source src="assets/video/${p.demo.video}.mp4?r=${p.demo.rev||1}" type="video/mp4">
   </video>
   <button type="button" class="demo-hit" data-demo="${p.id}" aria-label="Navegar demo: ${p.demo.titulo}"><span class="demo-top" aria-hidden="true"><b></b><b></b><b></b></span><span class="play" aria-hidden="true"></span><span class="demo-copy"><small>${p.demo.etiqueta}</small><strong>${p.demo.titulo}</strong></span></button>
   <button type="button" class="vid-toggle" aria-label="Pausar video de ${p.nombre}">
