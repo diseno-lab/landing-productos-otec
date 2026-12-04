@@ -468,7 +468,45 @@
   [data-theme=light] footer a{color:#16324f}
   [data-theme=light] nav.dots .rail{background:linear-gradient(180deg,transparent,rgba(20,40,80,.2) 10%,rgba(20,40,80,.2) 90%,transparent)}
   [data-theme=light] nav.dots .nav-dot::before{border-color:rgba(20,40,80,.45);background:rgba(255,255,255,.9)}
+
+  /* ===================== v08 · selector de idioma ES / EN ===================== */
+  .lang{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .lang button{all:unset;position:relative;z-index:1;cursor:pointer;min-width:38px;height:30px;display:grid;place-items:center;border-radius:999px;
+    font-size:.78rem;font-weight:700;letter-spacing:.08em;color:rgba(223,230,243,.6);transition:color .3s var(--ease)}
+  .lang button:hover{color:#fff}
+  .lang button[aria-pressed="true"]{color:#0c1a33}
+  .lang button:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+  .lang-knob{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;
+    background:linear-gradient(180deg,#eaf6ff,#9fd3f5);box-shadow:0 2px 10px rgba(137,229,250,.35),inset 0 1px 0 #fff;
+    transition:transform .45s cubic-bezier(.65,0,.35,1)}
+  .lang[data-active="en"] .lang-knob{transform:translateX(100%)}
+  .lang[data-active="en"] button[data-lang="es"],.lang[data-active="es"] button[data-lang="en"]{color:rgba(223,230,243,.6)}
+  .lang[data-active="en"] button[data-lang="en"],.lang[data-active="es"] button[data-lang="es"]{color:#0c1a33}
+  /* fundido al cambiar de idioma */
+  body{transition:opacity .35s ease}
+  .lang-leave body{opacity:0}
+  .lang-switch body{animation:langIn .6s ease both}
+  @keyframes langIn{from{opacity:0}to{opacity:1}}
+  @media (max-width:900px){ .lang button{min-width:32px;height:28px} }
+  [data-theme=light] .lang{background:rgba(20,40,80,.05);border-color:rgba(20,40,80,.16);box-shadow:none}
+  [data-theme=light] .lang[data-active] button{color:rgba(22,50,79,.6)}
+  [data-theme=light] .lang button:hover{color:#063552}
+  [data-theme=light] .lang-knob{background:linear-gradient(180deg,#1d5f92,#0b4a6e);box-shadow:0 2px 8px rgba(11,74,110,.3)}
+  [data-theme=light] .lang[data-active="en"] button[data-lang="en"],[data-theme=light] .lang[data-active="es"] button[data-lang="es"]{color:#fff}
+  @media (prefers-reduced-motion:reduce){ .lang-knob,body{transition:none} .lang-switch body{animation:none} }
 </style>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  let L = (q === 'en' || q === 'es') ? q : null;
+  try { L = L || localStorage.getItem('ggc-lang'); } catch (e) {}
+  if (L !== 'en' && L !== 'es') L = /^es\b/i.test(navigator.language || 'es') ? 'es' : ((navigator.languages || []).some(x => /^es\b/i.test(x)) ? 'es' : 'en');
+  window.LANG = L; document.documentElement.lang = L;
+  try { if (sessionStorage.getItem('ggc-lang-switch')) document.documentElement.classList.add('lang-switch'); } catch (e) {}
+})();
+</script>
 <script>document.documentElement.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'motion');</script>
 <script>try{if(localStorage.getItem('ggc-landing-tema')==='claro')document.documentElement.dataset.theme='light'}catch(e){}</script>
 </head>
@@ -491,7 +529,12 @@
 <header>
   <a class="brand" href="#inicio"><img src="assets/logo-ggc-claro.svg" alt="Gestión Global Capacita"></a>
   <div class="top-actions">
-    <button type="button" class="top-icon" id="theme-toggle" aria-label="Cambiar a interfaz clara" title="Interfaz clara">
+    <div class="lang" role="group" data-i18n-aria="langGroup" aria-label="Idioma">
+      <button type="button" data-lang="es" lang="es" aria-label="Español" title="Español">ES</button>
+      <button type="button" data-lang="en" lang="en" aria-label="English" title="English">EN</button>
+      <span class="lang-knob" aria-hidden="true"></span>
+    </div>
+    <button type="button" class="top-icon" id="theme-toggle" aria-label="Cambiar a interfaz clara">
       <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/></svg>
     </button>
@@ -499,21 +542,21 @@
       <svg class="i-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
       <svg class="i-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
     </button>
-    <a class="cta-top" href="#contacto">Contactar</a>
+    <a class="cta-top" href="#contacto" data-i18n="ctaTop">Contactar</a>
   </div>
 </header>
 
-<nav class="dots" aria-label="Secciones"><span class="rail"></span></nav>
+<nav class="dots" data-i18n-aria="navSections" aria-label="Secciones"><span class="rail"></span></nav>
 
 <main id="main">
   <!-- INICIO -->
-  <section id="inicio" data-label="Inicio" data-bg="#3a6db5" style="--c:#8fb0dc">
+  <section id="inicio" data-i18n-label="home" data-label="Inicio" data-bg="#3a6db5" style="--c:#8fb0dc">
     <div class="content hero-grid">
       <div class="hero-text">
-        <p class="eyebrow">Productos digitales</p>
-        <h1>Capacitación que se <span class="blue">ve, se escucha</span> y se recorre.</h1>
-        <p class="lead">Cursos e-learning, video, motion graphics, charlas y podcast para formar a tus equipos.</p>
-        <nav class="chips" aria-label="Productos" id="chips"></nav>
+        <p class="eyebrow" data-i18n="heroEyebrow">Productos digitales</p>
+        <h1 data-i18n-html="heroTitle">Capacitación que se <span class="blue">ve, se escucha</span> y se recorre.</h1>
+        <p class="lead" data-i18n="heroLead">Cursos e-learning, video, motion graphics, charlas y podcast para formar a tus equipos.</p>
+        <nav class="chips" data-i18n-aria="navProducts" aria-label="Productos" id="chips"></nav>
       </div>
       <div class="orbit-wrap" aria-hidden="true">
         <div class="orbit" data-depth="1.2">
@@ -523,7 +566,7 @@
         </div>
       </div>
     </div>
-    <a class="scroll-hint" href="#p-elearning" aria-label="Bajar al primer producto"><span></span>Desliza</a>
+    <a class="scroll-hint" href="#p-elearning" data-i18n-aria="scrollAria" aria-label="Bajar al primer producto"><span></span><b data-i18n="scroll" style="font-weight:inherit">Desliza</b></a>
   </section>
 
   <div class="marquee" aria-hidden="true"><div class="mq-row" id="mq1"></div><div class="mq-row rev" id="mq2"></div></div>
@@ -531,13 +574,13 @@
   <!-- Las secciones de producto se generan desde PRODUCTOS (script) -->
 
   <!-- CONTACTO -->
-  <section id="contacto" data-label="Contacto" data-bg="#2f5ea3" style="--c:#8fb0dc">
+  <section id="contacto" data-i18n-label="contact" data-label="Contacto" data-bg="#2f5ea3" style="--c:#8fb0dc">
     <div class="content">
-      <p class="eyebrow" style="justify-content:center">Conversemos</p>
-      <h2>¿Qué necesita aprender <span class="nw"><span class="blue">tu equipo</span>?</span></h2>
-      <p class="lead">Cuéntanos el tema y el público, y te proponemos el formato más adecuado.</p>
+      <p class="eyebrow" style="justify-content:center" data-i18n="contactEyebrow">Conversemos</p>
+      <h2 data-i18n-html="contactTitle">¿Qué necesita aprender <span class="nw"><span class="blue">tu equipo</span>?</span></h2>
+      <p class="lead" data-i18n="contactLead">Cuéntanos el tema y el público, y te proponemos el formato más adecuado.</p>
       <div class="btns">
-        <a class="btn primary" href="#" data-pending>Escribir <span class="pend">[CORREO]</span></a>
+        <a class="btn primary" href="#" data-pending><b data-i18n="write" style="font-weight:inherit">Escribir</b> <span class="pend">[CORREO]</span></a>
         <a class="btn" href="#" data-pending>WhatsApp <span class="pend">[NÚMERO]</span></a>
       </div>
     </div>
@@ -550,12 +593,12 @@
   </section>
 </main>
 
-<dialog class="demo" id="demo" aria-label="Demo de curso e-learning">
+<dialog class="demo" id="demo" data-i18n-aria="demoDialog" aria-label="Demo de curso e-learning">
   <div class="demo-bar">
     <span id="demo-title">Demo v0.1</span>
-    <button type="button" class="x" id="demo-close" aria-label="Cerrar demo">×</button>
+    <button type="button" class="x" id="demo-close" data-i18n-aria="demoClose" aria-label="Cerrar demo">×</button>
   </div>
-  <iframe id="demo-frame" title="Demo navegable del curso" allow="fullscreen; autoplay" allowfullscreen></iframe>
+  <iframe id="demo-frame" data-i18n-title="demoFrame" title="Demo navegable del curso" allow="fullscreen; autoplay" allowfullscreen></iframe>
 </dialog>
 
 <script src="assets/vendor/gsap.min.js"></script>
@@ -563,6 +606,89 @@
 <script src="assets/vendor/SplitText.min.js"></script>
 <script src="assets/vendor/lenis.min.js"></script>
 <script>
+/* ===== Textos de interfaz en español e inglés ===== */
+const I18N = {
+  es: {
+    title: 'Gestión Global Capacita · Productos digitales',
+    desc: 'Cursos e-learning, cápsulas de video, motion graphics, grabación en terreno, charlas y podcast para capacitación.',
+    langGroup: 'Idioma', ctaTop: 'Contactar', navSections: 'Secciones', navProducts: 'Productos', home: 'Inicio', contact: 'Contacto',
+    heroEyebrow: 'Productos digitales',
+    heroTitle: 'Capacitación que se <span class="blue">ve, se escucha</span> y se recorre.',
+    heroLead: 'Cursos e-learning, video, motion graphics, charlas y podcast para formar a tus equipos.',
+    scroll: 'Desliza', scrollAria: 'Bajar al primer producto',
+    contactEyebrow: 'Conversemos',
+    contactTitle: '¿Qué necesita aprender <span class="nw"><span class="blue">tu equipo</span>?</span>',
+    contactLead: 'Cuéntanos el tema y el público, y te proponemos el formato más adecuado.',
+    write: 'Escribir',
+    demoDialog: 'Demo de curso e-learning', demoClose: 'Cerrar demo', demoFrame: 'Demo navegable del curso',
+    product: 'Producto', exploreDemo: 'Navegar demo', openTab: 'Abrir en pestaña nueva',
+    videoOf: 'Video de', play: 'Reproducir video de', pause: 'Pausar video de',
+    subs: 'Subtítulos', live: 'EN VIVO', chapter: 'Capítulo 1',
+    toLight: 'Cambiar a interfaz clara', toDark: 'Cambiar a interfaz oscura', light: 'Interfaz clara', dark: 'Interfaz oscura', fsOn: 'Pantalla completa', fsOff: 'Salir de pantalla completa',
+  },
+  en: {
+    title: 'Gestión Global Capacita · Digital products',
+    desc: 'E-learning courses, video capsules, motion graphics, on-site filming, talks and podcasts for corporate training.',
+    langGroup: 'Language', ctaTop: 'Contact us', navSections: 'Sections', navProducts: 'Products', home: 'Home', contact: 'Contact',
+    heroEyebrow: 'Digital products',
+    heroTitle: 'Training you can <span class="blue">see, hear</span> and explore.',
+    heroLead: 'E-learning courses, video, motion graphics, talks and podcasts to train your teams.',
+    scroll: 'Scroll', scrollAria: 'Go to the first product',
+    contactEyebrow: 'Let’s talk',
+    contactTitle: 'What does <span class="blue">your team</span> <span class="nw">need to learn?</span>',
+    contactLead: 'Tell us the topic and the audience, and we’ll propose the best format.',
+    write: 'Email',
+    demoDialog: 'E-learning course demo', demoClose: 'Close demo', demoFrame: 'Interactive course demo',
+    product: 'Product', exploreDemo: 'Explore demo', openTab: 'Open in new tab',
+    videoOf: 'Video:', play: 'Play video:', pause: 'Pause video:',
+    subs: 'Subtitles', live: 'LIVE', chapter: 'Episode 1',
+    toLight: 'Switch to light mode', toDark: 'Switch to dark mode', light: 'Light mode', dark: 'Dark mode', fsOn: 'Full screen', fsOff: 'Exit full screen',
+  },
+};
+const LANG = window.LANG === 'en' ? 'en' : 'es';
+const T = I18N[LANG];
+
+/* Traducción al inglés de cada producto (mismo orden de características y chips) */
+const PRODUCTOS_EN = {
+  elearning: { nombre:'E-learning courses',
+    lead:'Interactive web-based courses, packaged in SCORM 1.2 to upload to your LMS platform.',
+    feats:['Synchronized voice-over and closed captions (CC)','Activities: multiple choice, true/false, drag and drop, sequencing',
+           'Assessment with attempts and feedback','Resume where the learner left off',
+           'Responsive: desktop, tablet and mobile','SCORM 1.2 package for your LMS'],
+    chips:['Reviewed','CC on'],
+    demo:{ titulo:'Mapuche Culture and Territory', etiqueta:'Interactive demo · 10 slides · in Spanish' } },
+  capsulas: { nombre:'Video capsules',
+    lead:'Short videos to explain a topic, reinforce a procedure or deliver a message to your teams.',
+    feats:['Script based on your content','Voice-over and music','Supporting graphics and animation',
+           'Built-in subtitles','Horizontal and vertical formats','Ready for LMS, web or social media'],
+    chips:['Short format'] },
+  motion: { nombre:'Motion graphics',
+    lead:'Animations that turn data, processes and concepts into clear visual pieces.',
+    feats:['Animated infographics and data','Step-by-step process explainers','Animated titles and captions',
+           'Logos and brand identity in motion','Animated icons and characters','Formats for screens and social media'],
+    chips:['2D animation'] },
+  terreno: { nombre:'On-site filming',
+    lead:'We film at your site, plant or office: procedures, testimonials and real work environments.',
+    feats:['Procedure recording','Interviews and testimonials','B-roll of the work environment',
+           'On-site audio capture','Editing and post-production','Footage for courses and capsules'],
+    chips:['At your workplace'] },
+  ted: { nombre:'TED-style talks',
+    lead:'Short talks by an expert or leader on camera, with staging and a carefully crafted narrative.',
+    feats:['Talk script and structure','Speaker coaching','Stage and lighting',
+           'Video recording','Visual aids and graphics','Final edit'],
+    chips:['One message, one idea'] },
+  podvideo: { nombre:'Video podcast',
+    lead:'Video-recorded conversations to explore topics in depth with experts from your organization.',
+    feats:['Conversation or interview format','Multi-camera and microphone recording','Chapter-based editing',
+           'Short clips for promotion','Subtitles','Publishing on LMS, YouTube or social media'],
+    chips:['Conversation'] },
+  podaudio: { nombre:'Audio podcast',
+    lead:'Audio episodes to learn anytime: on the commute, in the field or at the office.',
+    feats:['Script or conversation outline','Voice-over and interviews','Music and transitions',
+           'Audio editing and mastering','Episodes by season','Distribution on LMS or podcast platforms'],
+    chips:['Listen anywhere'] },
+};
+
 /* ===== Contenido: editar aquí productos, textos, colores y orden ===== */
 const PRODUCTOS = [
   { id:'elearning', nombre:'Cursos e-learning', color:'#7aa7ff', visual:'screen',
@@ -604,6 +730,24 @@ const PRODUCTOS = [
     chips:[['head','Escucha donde sea']] },
 ];
 
+/* Aplica el idioma elegido a los datos de producto */
+if (LANG === 'en') PRODUCTOS.forEach(p => {
+  const e = PRODUCTOS_EN[p.id]; if (!e) return;
+  p.nombre = e.nombre; p.lead = e.lead;
+  p.feats = p.feats.map(([k, t], i) => [k, e.feats[i] || t]);
+  if (p.chips) p.chips = p.chips.map(([k, t], i) => [k, (e.chips || [])[i] || t]);
+  if (p.demo && e.demo) Object.assign(p.demo, e.demo);
+});
+
+/* Aplica el idioma a los textos fijos del HTML */
+document.title = T.title;
+document.querySelector('meta[name="description"]').content = T.desc;
+document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T[el.dataset.i18n]; });
+document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = T[el.dataset.i18nHtml]; });
+document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', T[el.dataset.i18nAria]));
+document.querySelectorAll('[data-i18n-title]').forEach(el => el.setAttribute('title', T[el.dataset.i18nTitle]));
+document.querySelectorAll('[data-i18n-label]').forEach(el => { el.dataset.label = T[el.dataset.i18nLabel]; });
+
 /* Iconos lineales */
 const IC = {
   wave:'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
@@ -641,34 +785,34 @@ const micSvg = '<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12"
 /* Visuales (formas propias, sin fotografías). data-depth = parallax de mouse */
 const VISUAL = {
   screen:()=>`<div class="card main v-screen" data-depth="0.6"><div class="bar"><b></b><b></b><b></b></div><div class="ttl"></div><div class="row"><div></div><div></div><div></div></div><div class="audio"></div></div>`,
-  player:()=>`<div class="card main glow center" data-depth="0.6"><div class="play"></div><div class="cc">Subtítulos</div></div><div class="card vertical x-card" data-depth="1.4"></div>`,
+  player:()=>`<div class="card main glow center" data-depth="0.6"><div class="play"></div><div class="cc">${T.subs}</div></div><div class="card vertical x-card" data-depth="1.4"></div>`,
   motion:()=>`<div class="card main" data-depth="0.6"><div class="keys"><i></i><i></i><i></i><i></i><i></i></div><span class="shape s1"></span><span class="shape s2"></span><span class="shape s3"></span><span class="shape s4"></span></div>`,
   rec:()=>`<div class="card main v-rec" data-depth="0.6"><span class="corner a"></span><span class="corner b"></span><span class="corner c"></span><span class="corner d"></span><span class="rec">REC</span><span class="tc" data-tc>00:00:00</span><span class="cross"></span></div>`,
   stage:()=>`<div class="card main v-stage" data-depth="0.6"><span class="spot"></span><span class="rug"></span><span class="person"></span></div>`,
-  podvideo:()=>`<div class="card main glow center" data-depth="0.6"><span class="live">EN VIVO</span><div class="mics">${micSvg}${micSvg}</div><div class="cc">Capítulo 1</div></div>`,
+  podvideo:()=>`<div class="card main glow center" data-depth="0.6"><span class="live">${T.live}</span><div class="mics">${micSvg}${micSvg}</div><div class="cc">${T.chapter}</div></div>`,
   audio:()=>`<div class="card main glow" data-depth="0.6"><div class="wave">${Array.from({length:28},(_,i)=>`<b style="--h:${30+Math.round(Math.abs(Math.sin(i*1.7))*65)}%;animation-delay:${(-i*0.11).toFixed(2)}s"></b>`).join('')}</div><div class="scrub"></div></div>`,
 };
 
 /* Demo e-learning: video resumen en bucle (mismo sistema que los demás productos) + capa clicable que abre el demo navegable */
 const demoCard = p => p.demo.video ? `<div class="card main v-video v-demo" data-depth="0.6">
-  <video muted loop playsinline disablepictureinpicture preload="none" poster="assets/video/${p.demo.video}.jpg?r=${p.demo.rev||1}" aria-label="Video de ${p.nombre}" data-auto>
+  <video muted loop playsinline disablepictureinpicture preload="none" poster="assets/video/${p.demo.video}.jpg?r=${p.demo.rev||1}" aria-label="${T.videoOf} ${p.nombre}" data-name="${p.nombre}" data-auto>
     <source src="assets/video/${p.demo.video}-480.mp4?r=${p.demo.rev||1}" type="video/mp4" media="(max-width: 900px)">
     <source src="assets/video/${p.demo.video}.mp4?r=${p.demo.rev||1}" type="video/mp4">
   </video>
-  <button type="button" class="demo-hit" data-demo="${p.id}" aria-label="Navegar demo: ${p.demo.titulo}"><span class="demo-top" aria-hidden="true"><b></b><b></b><b></b></span><span class="play" aria-hidden="true"></span><span class="demo-copy"><small>${p.demo.etiqueta}</small><strong>${p.demo.titulo}</strong></span></button>
-  <button type="button" class="vid-toggle" aria-label="Pausar video de ${p.nombre}">
+  <button type="button" class="demo-hit" data-demo="${p.id}" aria-label="${T.exploreDemo}: ${p.demo.titulo}"><span class="demo-top" aria-hidden="true"><b></b><b></b><b></b></span><span class="play" aria-hidden="true"></span><span class="demo-copy"><small>${p.demo.etiqueta}</small><strong>${p.demo.titulo}</strong></span></button>
+  <button type="button" class="vid-toggle" aria-label="${T.pause} ${p.nombre}">
     <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
     <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
   </button>
-</div>` : `<button type="button" class="card main v-demo" data-demo="${p.id}" data-depth="0.6" aria-label="Navegar demo: ${p.demo.titulo}"><img src="${p.demo.imagen}" alt="" loading="lazy"><span class="demo-top" aria-hidden="true"><b></b><b></b><b></b></span><span class="play" aria-hidden="true"></span><span class="demo-copy"><small>${p.demo.etiqueta}</small><strong>${p.demo.titulo}</strong></span></button>`;
+</div>` : `<button type="button" class="card main v-demo" data-demo="${p.id}" data-depth="0.6" aria-label="${T.exploreDemo}: ${p.demo.titulo}"><img src="${p.demo.imagen}" alt="" loading="lazy"><span class="demo-top" aria-hidden="true"><b></b><b></b><b></b></span><span class="play" aria-hidden="true"></span><span class="demo-copy"><small>${p.demo.etiqueta}</small><strong>${p.demo.titulo}</strong></span></button>`;
 
 /* Video silencioso en bucle: 480p en pantallas pequeñas, 720p en el resto; solo se descarga y reproduce al estar en pantalla */
 const videoCard = p => `<div class="card main v-video" data-depth="0.6">
-  <video muted loop playsinline disablepictureinpicture preload="none" poster="assets/video/${p.video}.jpg" aria-label="Video de ${p.nombre}" data-auto>
+  <video muted loop playsinline disablepictureinpicture preload="none" poster="assets/video/${p.video}.jpg" aria-label="${T.videoOf} ${p.nombre}" data-name="${p.nombre}" data-auto>
     <source src="assets/video/${p.video}-480.mp4" type="video/mp4" media="(max-width: 900px)">
     <source src="assets/video/${p.video}.mp4" type="video/mp4">
   </video>
-  <button type="button" class="vid-toggle" aria-label="Pausar video de ${p.nombre}">
+  <button type="button" class="vid-toggle" aria-label="${T.pause} ${p.nombre}">
     <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
     <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
   </button>
@@ -690,11 +834,11 @@ PRODUCTOS.forEach((p, i) => {
     <span class="bignum ${rev ? 'l' : 'r'}" aria-hidden="true">${num}</span>
     <div class="content product ${rev ? 'rev' : ''}">
       <div class="text">
-        <span class="tag">Producto ${num}</span>
+        <span class="tag">${T.product} ${num}</span>
         <h2>${w1} <span class="hl">${rest.join(' ')}</span></h2>
         <p class="lead">${p.lead}</p>
         <ul class="feats">${p.feats.map(([k, t]) => `<li>${icon(k)}${t}</li>`).join('')}</ul>
-        ${p.demo ? `<div class="btns"><button type="button" class="btn primary" data-demo="${p.id}">${icon('play')}Navegar demo</button><a class="btn" href="${p.demo.href}" target="_blank" rel="noopener">${icon('external')}Abrir en pestaña nueva</a></div>` : ''}
+        ${p.demo ? `<div class="btns"><button type="button" class="btn primary" data-demo="${p.id}">${icon('play')}${T.exploreDemo}</button><a class="btn" href="${p.demo.href}" target="_blank" rel="noopener">${icon('external')}${T.openTab}</a></div>` : ''}
       </div>
       <div class="visual" ${p.demo || p.video ? '' : 'aria-hidden="true"'}>
         ${p.video ? videoCard(p) : p.demo ? demoCard(p) : VISUAL[p.visual]()}
@@ -762,6 +906,29 @@ document.getElementById('y').textContent = new Date().getFullYear();
     if (t) { e.preventDefault(); goTo(t); }
   });
   document.querySelectorAll('[data-pending]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+
+  /* ---- Cambio de idioma: guarda la preferencia y recarga en la misma sección, con fundido ---- */
+  const langBox = document.querySelector('.lang');
+  langBox.dataset.active = LANG;
+  langBox.querySelectorAll('button').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.lang === LANG));
+    b.addEventListener('click', () => {
+      const L = b.dataset.lang; if (L === LANG) return;
+      try { localStorage.setItem('ggc-lang', L); sessionStorage.setItem('ggc-lang-switch', '1'); } catch (e) {}
+      langBox.dataset.active = L;
+      const u = new URL(location.href); u.searchParams.set('lang', L);
+      u.hash = sections[Math.max(0, activeIdx)].id;
+      document.documentElement.classList.add('lang-leave');
+      setTimeout(() => { location.replace(u.href); }, reduce ? 0 : 380);
+    });
+  });
+  // Al volver tras un cambio de idioma: sin intro, en la sección donde estaba
+  const switched = document.documentElement.classList.contains('lang-switch');
+  try { sessionStorage.removeItem('ggc-lang-switch'); } catch (e) {}
+  if (switched && location.hash) {
+    const tgt = document.querySelector(location.hash);
+    if (tgt) addEventListener('load', () => { if (lenis) lenis.scrollTo(tgt, {immediate: true, force: true}); else tgt.scrollIntoView(); }, {once: true});
+  }
 
   /* ---- Colores del fondo interpolados entre secciones ---- */
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -883,8 +1050,8 @@ document.getElementById('y').textContent = new Date().getFullYear();
     v.muted = true; v.defaultMuted = true; v.playsInline = true;
     if (reduce) userPaused.add(v);          // con movimiento reducido parten en pausa
     const btn = v.parentElement.querySelector('.vid-toggle');
-    const name = v.getAttribute('aria-label').replace('Video de ', '');
-    const sync = () => { const paused = v.paused; btn.classList.toggle('paused', paused); btn.setAttribute('aria-label', (paused ? 'Reproducir' : 'Pausar') + ' video de ' + name); };
+    const name = v.dataset.name;
+    const sync = () => { const paused = v.paused; btn.classList.toggle('paused', paused); btn.setAttribute('aria-label', (paused ? T.play : T.pause) + ' ' + name); };
     v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
     btn.addEventListener('click', e => {
       e.stopPropagation();
@@ -1021,7 +1188,8 @@ document.getElementById('y').textContent = new Date().getFullYear();
       .to(intro, {yPercent: -100, duration: 1, ease: 'expo.inOut', onComplete: () => intro.remove()}, '-=.2')
       .add(() => heroTl.play(), '-=.75');
   };
-  if (scrollY > innerHeight * .5) { intro.remove(); heroTl.progress(1); }   // si se recarga a mitad de página
+  if (switched) { intro.remove(); heroTl.progress(1); }   // cambio de idioma: sin intro
+  else if (scrollY > innerHeight * .5) { intro.remove(); heroTl.progress(1); }   // si se recarga a mitad de página
   else if (document.readyState === 'complete') start(); else addEventListener('load', start);
   addEventListener('load', () => ScrollTrigger.refresh());
   });
@@ -1037,8 +1205,8 @@ document.getElementById('y').textContent = new Date().getFullYear();
   const paintTheme = () => {
     const light = root.dataset.theme === 'light';
     logos.forEach(img => { img.src = light ? darkLogo : lightLogo; });
-    tBtn.setAttribute('aria-label', light ? 'Cambiar a interfaz oscura' : 'Cambiar a interfaz clara');
-    tBtn.title = light ? 'Interfaz oscura' : 'Interfaz clara';
+    tBtn.setAttribute('aria-label', light ? T.toDark : T.toLight);
+    tBtn.title = light ? T.dark : T.light;
     tBtn.setAttribute('aria-pressed', String(light));
   };
   tBtn.addEventListener('click', () => {
@@ -1057,8 +1225,8 @@ document.getElementById('y').textContent = new Date().getFullYear();
     const on = !!fsEl();
     fBtn.classList.toggle('on', on);
     fBtn.setAttribute('aria-pressed', String(on));
-    fBtn.setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa');
-    fBtn.title = on ? 'Salir de pantalla completa' : 'Pantalla completa';
+    fBtn.setAttribute('aria-label', on ? T.fsOff : T.fsOn);
+    fBtn.title = on ? T.fsOff : T.fsOn;
   };
   fBtn.addEventListener('click', () => {
     if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
