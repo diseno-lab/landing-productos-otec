@@ -541,10 +541,6 @@
       <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
       <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z"/></svg>
     </button>
-    <button type="button" class="top-icon" id="fs-toggle" aria-label="Pantalla completa" title="Pantalla completa">
-      <svg class="i-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
-      <svg class="i-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
-    </button>
     <a class="cta-top" href="https://gestionglobalcapacita.cl/contactanos/" data-i18n="ctaTop">Contactar</a>
   </div>
 </header>
@@ -1198,7 +1194,7 @@ document.getElementById('y').textContent = new Date().getFullYear();
 })();
 </script>
 <script>
-/* v10 · interfaz clara/oscura (se recuerda en este navegador) y pantalla completa del landing */
+/* v10 · interfaz clara/oscura (se recuerda en este navegador); v13: sin botón de pantalla completa */
 (() => {
   const root = document.documentElement;
   const tBtn = document.getElementById('theme-toggle');
@@ -1219,24 +1215,6 @@ document.getElementById('y').textContent = new Date().getFullYear();
   });
   paintTheme();
 
-  const fBtn = document.getElementById('fs-toggle');
-  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
-  const canFs = !!(root.requestFullscreen || root.webkitRequestFullscreen) && document.fullscreenEnabled !== false;
-  if (!canFs) { fBtn.hidden = true; return; }
-  const paintFs = () => {
-    const on = !!fsEl();
-    fBtn.classList.toggle('on', on);
-    fBtn.setAttribute('aria-pressed', String(on));
-    fBtn.setAttribute('aria-label', on ? T.fsOff : T.fsOn);
-    fBtn.title = on ? T.fsOff : T.fsOn;
-  };
-  fBtn.addEventListener('click', () => {
-    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    else { const r = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); if (r && r.catch) r.catch(() => {}); }
-  });
-  document.addEventListener('fullscreenchange', paintFs);
-  document.addEventListener('webkitfullscreenchange', paintFs);
-  paintFs();
 })();
 </script>
 </body>
