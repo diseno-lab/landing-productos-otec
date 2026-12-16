@@ -496,6 +496,9 @@
   [data-theme=light] .lang-knob{background:linear-gradient(180deg,#1d5f92,#0b4a6e);box-shadow:0 2px 8px rgba(11,74,110,.3)}
   [data-theme=light] .lang[data-active="en"] button[data-lang="en"],[data-theme=light] .lang[data-active="es"] button[data-lang="es"]{color:#fff}
   @media (prefers-reduced-motion:reduce){ .lang-knob,body{transition:none} .lang-switch body{animation:none} }
+  /* v12 · logo del pie como enlace */
+  .foot-brand{display:inline-flex;line-height:0}
+  .foot-brand:focus-visible,.brand:focus-visible{outline:2px solid var(--blue2);outline-offset:4px;border-radius:6px}
 </style>
 <script>
 (() => {
@@ -527,7 +530,7 @@
 <div class="progress" aria-hidden="true"></div>
 
 <header>
-  <a class="brand" href="#inicio"><img src="assets/logo-ggc-claro.svg" alt="Gestión Global Capacita"></a>
+  <a class="brand" href="https://gestionglobalcapacita.cl/"><img src="assets/logo-ggc-claro.svg" alt="Gestión Global Capacita"></a>
   <div class="top-actions">
     <div class="lang" role="group" data-i18n-aria="langGroup" aria-label="Idioma">
       <button type="button" data-lang="es" lang="es" aria-label="Español" title="Español">ES</button>
@@ -542,7 +545,7 @@
       <svg class="i-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
       <svg class="i-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
     </button>
-    <a class="cta-top" href="#contacto" data-i18n="ctaTop">Contactar</a>
+    <a class="cta-top" href="https://gestionglobalcapacita.cl/contactanos/" data-i18n="ctaTop">Contactar</a>
   </div>
 </header>
 
@@ -580,13 +583,12 @@
       <h2 data-i18n-html="contactTitle">¿Qué necesita aprender <span class="nw"><span class="blue">tu equipo</span>?</span></h2>
       <p class="lead" data-i18n="contactLead">Cuéntanos el tema y el público, y te proponemos el formato más adecuado.</p>
       <div class="btns">
-        <a class="btn primary" href="#" data-pending><b data-i18n="write" style="font-weight:inherit">Escribir</b> <span class="pend">[CORREO]</span></a>
-        <a class="btn" href="#" data-pending>WhatsApp <span class="pend">[NÚMERO]</span></a>
+        <a class="btn primary" href="https://gestionglobalcapacita.cl/contactanos/" data-i18n="contactBtn">¡Contáctanos y agendemos una reunión!</a>
       </div>
     </div>
     <footer>
       <div class="in">
-        <img src="assets/logo-ggc-claro.svg" alt="Gestión Global Capacita">
+        <a class="foot-brand" href="https://gestionglobalcapacita.cl/"><img src="assets/logo-ggc-claro.svg" alt="Gestión Global Capacita"></a>
         <span>© <span id="y"></span> Gestión Global Capacita</span>
       </div>
     </footer>
@@ -619,7 +621,7 @@ const I18N = {
     contactEyebrow: 'Conversemos',
     contactTitle: '¿Qué necesita aprender <span class="nw"><span class="blue">tu equipo</span>?</span>',
     contactLead: 'Cuéntanos el tema y el público, y te proponemos el formato más adecuado.',
-    write: 'Escribir',
+    contactBtn: '¡Contáctanos y agendemos una reunión!',
     demoDialog: 'Demo de curso e-learning', demoClose: 'Cerrar demo', demoFrame: 'Demo navegable del curso',
     product: 'Producto', exploreDemo: 'Navegar demo', openTab: 'Abrir en pestaña nueva',
     videoOf: 'Video de', play: 'Reproducir video de', pause: 'Pausar video de',
@@ -637,7 +639,7 @@ const I18N = {
     contactEyebrow: 'Let’s talk',
     contactTitle: 'What does <span class="blue">your team</span> <span class="nw">need to learn?</span>',
     contactLead: 'Tell us the topic and the audience, and we’ll propose the best format.',
-    write: 'Email',
+    contactBtn: 'Contact us and let’s schedule a meeting!',
     demoDialog: 'E-learning course demo', demoClose: 'Close demo', demoFrame: 'Interactive course demo',
     product: 'Product', exploreDemo: 'Explore demo', openTab: 'Open in new tab',
     videoOf: 'Video:', play: 'Play video:', pause: 'Pause video:',
